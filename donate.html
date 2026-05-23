@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Donate - BackedByUs</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(135deg, #eff6ff 0%, #f0fdf4 100%);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+    .donate-container {
+      background: white;
+      padding: 2rem;
+      border-radius: 0.75rem;
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+      width: 100%;
+      max-width: 400px;
+    }
+    .logo {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+    .logo-icon {
+      width: 3rem;
+      height: 3rem;
+      background: linear-gradient(to right, #2563eb, #059669);
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: bold;
+      font-size: 1.5rem;
+    }
+    h2 {
+      text-align: center;
+      margin-bottom: 1.5rem;
+      color: #1f2937;
+    }
+    form {
+      display: flex;
+      flex-direction: column;
+    }
+    label {
+      margin-bottom: 0.5rem;
+      color: #4b5563;
+      font-weight: 500;
+    }
+    select, input {
+      padding: 0.75rem;
+      border: 1px solid #d1d5db;
+      border-radius: 0.5rem;
+      margin-bottom: 1rem;
+      font-size: 1rem;
+    }
+    button {
+      padding: 0.75rem;
+      background: linear-gradient(to right, #2563eb, #059669);
+      color: white;
+      border: none;
+      border-radius: 0.5rem;
+      font-size: 1rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: opacity 0.3s;
+    }
+    button:hover {
+      opacity: 0.9;
+    }
+    .back-link {
+      text-align: center;
+      margin-top: 1rem;
+    }
+    .back-link a {
+      color: #2563eb;
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="donate-container">
+    <div class="logo">
+      <div class="logo-icon">B</div>
+      <h1 style="margin:0; font-size:1.5rem; color:#1f2937;">BackedByUs</h1>
+    </div>
+    <h2>Make a Donation</h2>
+    <form id="payment-form">
+      <label for="campaign">Select Campaign</label>
+      <select id="campaign" name="campaign" required>
+        <option value="Help Diya Fight Leukemia">Help Diya Fight Leukemia</option>
+        <option value="Rahul's Heart Surgery">Rahul's Heart Surgery</option>
+        <option value="Save Baby Sneha">Save Baby Sneha</option>
+        <option value="Support John's Cancer Treatment">Support John's Cancer Treatment</option>
+        <option value="Aid Maria's Kidney Transplant">Aid Maria's Kidney Transplant</option>
+        <option value="Fund Alex's Spinal Surgery">Fund Alex's Spinal Surgery</option>
+        <option value="Help Priya with Brain Surgery">Help Priya with Brain Surgery</option>
+        <option value="Save Little Timmy's Life">Save Little Timmy's Life</option>
+      </select>
+
+      <label for="amount">Donation Amount (₹)</label>
+      <input type="number" id="amount" name="amount" min="1" required>
+
+      <div id="payment-request-button">
+        <!-- A Stripe Element will be inserted here. -->
+      </div>
+
+      <button id="submit-button" type="submit" disabled>Donate Now</button>
+    </form>
+    <div class="back-link">
+      <a href="/browse-campaigns">Back to Campaigns</a>
+    </div>
+  </div>
+
+  <script src="https://js.stripe.com/v3/"></script>
+  <script>
+    const stripe = Stripe('pk_test_51M0Q0QG7q6q6Q0QG7q6q6Q0QG7q6q6Q0QG'); // Replace with your valid Stripe test publishable key
+
+    // Utility to get query param by name
+    function getQueryParam(name) {
+      const urlParams = new URLSearchParams(window.location.search);
+      return urlParams.get(name);
+    }
+
+    const campaignSelect = document.getElementById('campaign');
+    const amountInput = document.getElementById('amount');
+    const submitButton = document.getElementById('submit-button');
+    const paymentRequestButtonContainer = document.getElementById('payment-request-button');
+
+    // Disable campaign select if campaign param is present and valid
+    async function initializeCampaign() {
+      const campaignId = getQueryParam('campaign');
+      console.log('initializeCampaign called with campaignId:', campaignId);
+      if (campaignId) {
+        try {
+          const response = await fetch(`/api/campaign/${campaignId}`);
+          if (!response.ok) throw new Error('Campaign not found');
+          const campaign = await response.json();
+          console.log('Fetched campaign:', campaign);
+
+          // Find option with matching campaign title or id (assuming id is numeric and value is title)
+          // Since options have campaign titles as values, we need to match by title or adjust options to have id as value
+          // For now, match by title
+          let optionFound = false;
+          for (let option of campaignSelect.options) {
+            if (option.text === campaign.title) {
+              option.selected = true;
+              optionFound = true;
+              break;
+            }
+          }
+          if (optionFound) {
+            campaignSelect.disabled = true;
+          } else {
+            // If no matching option, add it and select
+            const newOption = document.createElement('option');
+            newOption.value = campaign.title;
+            newOption.text = campaign.title;
+            newOption.selected = true;
+            campaignSelect.appendChild(newOption);
+            campaignSelect.disabled = true;
+          }
+          return campaignId;
+        } catch (error) {
+          console.error('Error fetching campaign:', error);
+          // Leave dropdown enabled for user to select
+          campaignSelect.disabled = false;
+          return null;
+        }
+      } else {
+        campaignSelect.disabled = false;
+        return null;
+      }
+    }
+
+    // Initialize Stripe paymentRequest with dynamic amount
+    const paymentRequest = stripe.paymentRequest({
+      country: 'IN',
+      currency: 'inr',
+      total: {
+        label: 'Donation',
+        amount: 0,
+      },
+      requestPayerName: true,
+      requestPayerEmail: true,
+      requestPayerPhone: true,
+      requestShipping: false
+    });
+
+    const elements = stripe.elements();
+    const prButton = elements.create('paymentRequestButton', {
+      paymentRequest: paymentRequest,
+    });
+
+    // Check the availability of the Payment Request API first.
+    paymentRequest.canMakePayment().then(function (result) {
+      if (result) {
+        prButton.mount('#payment-request-button');
+        submitButton.disabled = false;
+      } else {
+        paymentRequestButtonContainer.style.display = 'none';
+        submitButton.disabled = false;
+      }
+    });
+
+    // Update the payment amount when the amount input changes
+    amountInput.addEventListener('input', () => {
+      const amount = parseInt(amountInput.value, 10);
+      if (!isNaN(amount) && amount > 0) {
+        paymentRequest.update({
+          total: {
+            label: 'Donation',
+            amount: amount * 100,
+          },
+        });
+      }
+    });
+
+    // Handle paymentRequest paymentmethod event
+    paymentRequest.on('paymentmethod', async (ev) => {
+      const amount = parseInt(amountInput.value, 10);
+      if (isNaN(amount) || amount <= 0) {
+        ev.complete('fail');
+        alert('Please enter a valid donation amount.');
+        return;
+      }
+
+      const campaignId = await initializeCampaign();
+
+      if (!campaignId) {
+        ev.complete('fail');
+        alert('Invalid or missing campaign selection.');
+        return;
+      }
+
+      // Create PaymentIntent on the server
+      const response = await fetch('/create-payment-intent', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ amount }),
+      });
+      const { clientSecret, error } = await response.json();
+
+      if (error) {
+        ev.complete('fail');
+        alert(error);
+        return;
+      }
+
+      const { error: confirmError } = await stripe.confirmCardPayment(
+        clientSecret,
+        { payment_method: ev.paymentMethod.id },
+        { handleActions: false }
+      );
+
+      if (confirmError) {
+        ev.complete('fail');
+        alert(confirmError.message);
+        return;
+      }
+
+      ev.complete('success');
+
+      // Handle next actions if needed
+      const result = await stripe.confirmCardPayment(clientSecret);
+      if (result.error) {
+        alert(result.error.message);
+      } else {
+        // Payment succeeded, update donation in DB
+        try {
+          const updateResponse = await fetch('/update-donation', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ campaignId, amount }),
+          });
+          const updateResult = await updateResponse.json();
+          if (updateResult.success) {
+            window.location.href = '/thank-you.html';
+          } else {
+            alert('Donation recorded failed: ' + (updateResult.error || 'Unknown error'));
+          }
+        } catch (err) {
+          alert('Error recording donation: ' + err.message);
+        }
+      }
+    });
+
+    // Initialize campaign on page load
+    let initializedCampaignId = null;
+    window.addEventListener('load', async () => {
+      initializedCampaignId = await initializeCampaign();
+    });
+
+    // Fallback for form submission
+    const form = document.getElementById('payment-form');
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const amount = parseInt(amountInput.value, 10);
+      if (isNaN(amount) || amount <= 0) {
+        alert('Please enter a valid donation amount.');
+        return;
+      }
+      if (!initializedCampaignId) {
+        alert('Please select a valid campaign.');
+        return;
+      }
+      try {
+        const updateResponse = await fetch('/update-donation', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ campaignId: initializedCampaignId, amount }),
+        });
+        const updateResult = await updateResponse.json();
+        if (updateResult.success) {
+          window.location.href = '/thank-you.html';
+        } else {
+          alert('Donation recording failed: ' + (updateResult.error || 'Unknown error'));
+        }
+      } catch (err) {
+        alert('Error recording donation: ' + err.message);
+      }
+    });
+  </script>
+</body>
+</html>

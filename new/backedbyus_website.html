@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BackedByUs - Healthcare Crowdfunding</title>
+  <style>
+    /* General */
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: Arial, sans-serif;
+      line-height: 1.6;
+      background: #f8fafc;
+      color: #1f2937;
+      overflow-x: hidden;
+    }
+    a { text-decoration: none; color: inherit; }
+    button { cursor: pointer; font-weight: bold; }
+
+    /* Animations */
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @keyframes scaleIn {
+      from { opacity: 0; transform: scale(0.8); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    /* Header */
+    header {
+      background: white;
+      padding: 1rem 2rem;
+      display: flex; justify-content: space-between; align-items: center;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+      position: sticky; top: 0; z-index: 1000;
+      animation: fadeIn 1s ease-in-out;
+    }
+    .logo { font-size: 1.5rem; font-weight: bold; color: #2563eb; }
+    nav { display: flex; gap: 1.5rem; }
+    nav a { color: #374151; transition: 0.3s; }
+    nav a:hover { color: #2563eb; transform: scale(1.1); }
+
+    /* Hamburger */
+    .hamburger {
+      display: none; flex-direction: column; gap: 5px; cursor: pointer;
+    }
+    .hamburger span {
+      width: 25px; height: 3px; background: #111; border-radius: 2px;
+      transition: all 0.3s ease;
+    }
+    .hamburger.open span:nth-child(1) { transform: rotate(45deg) translate(5px, 5px); }
+    .hamburger.open span:nth-child(2) { opacity: 0; }
+    .hamburger.open span:nth-child(3) { transform: rotate(-45deg) translate(5px, -5px); }
+
+    /* Mobile Nav */
+    @media (max-width: 768px) {
+      nav {
+        display: none; flex-direction: column; background: white;
+        position: absolute; top: 70px; left: 0; width: 100%;
+        padding: 1rem; box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+      }
+      nav.active { display: flex; animation: fadeIn 0.5s ease-in-out; }
+      .hamburger { display: flex; }
+    }
+
+    /* Hero */
+    .hero {
+      text-align: center;
+      padding: 4rem 2rem;
+      background: linear-gradient(to right, #2563eb, #059669);
+      color: white;
+      animation: fadeIn 1.2s ease-in-out;
+    }
+    .hero h1 { font-size: 2.5rem; margin-bottom: 1rem; }
+    .hero p { font-size: 1.2rem; margin-bottom: 2rem; }
+    .hero button {
+      padding: 0.8rem 1.5rem; border: none; border-radius: 5px;
+      margin: 0.5rem; font-size: 1rem; transition: transform 0.3s, background 0.3s;
+    }
+    .btn-primary { background: white; color: #2563eb; }
+    .btn-outline { background: transparent; border: 2px solid white; color: white; }
+    .hero button:hover { transform: scale(1.1); background: #f0f0f0; }
+
+    /* Sections */
+    section { padding: 4rem 2rem; text-align: center; }
+    h2 { font-size: 2rem; margin-bottom: 2rem; color: #1e3a8a; }
+
+    /* Campaigns */
+    .campaigns {
+      display: grid; grid-template-columns: repeat(auto-fit,minmax(250px,1fr));
+      gap: 1.5rem;
+    }
+    .card {
+      background: white; padding: 1rem; border-radius: 8px;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+      transition: transform 0.3s, box-shadow 0.3s;
+      animation: fadeInUp 0.8s ease forwards;
+      display: flex; flex-direction: column; align-items: center;
+    }
+    .card img {
+      width: 100%; height: 150px; object-fit: cover; border-radius: 5px;
+    }
+    .card h3 { margin: 0.8rem 0 0.4rem; }
+    .card p.desc { font-size: 0.9rem; color: #4b5563; margin-bottom: 0.8rem; }
+    .progress {
+      height: 10px; background: #e5e7eb; border-radius: 5px; overflow: hidden;
+      margin: 0.5rem 0; width: 100%;
+    }
+    .progress-bar { height: 100%; background: #2563eb; transition: width 1s ease; }
+    .donate-btn {
+      display: inline-block;
+      margin-top: 1rem;
+      padding: 0.5rem 1rem;
+      background: #2563eb; color: white; border: none;
+      border-radius: 5px; transition: 0.3s;
+    }
+    .donate-btn:hover { background: #1e40af; transform: scale(1.05); }
+
+    /* Footer */
+    footer {
+      background: #1f2937; color: white; text-align: center;
+      padding: 2rem 1rem; margin-top: 2rem;
+      animation: fadeIn 1s ease-in-out;
+    }
+
+    /* Donation Popup */
+    .popup-overlay {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0,0,0,0.6); display: none; align-items: center; justify-content: center;
+      z-index: 2000;
+      animation: fadeIn 0.5s ease forwards;
+    }
+    .popup {
+      background: white; padding: 2rem; border-radius: 8px;
+      width: 90%; max-width: 400px; text-align: center;
+      animation: scaleIn 0.4s ease forwards;
+    }
+    .popup h3 { margin-bottom: 1rem; }
+    .popup input {
+      width: 100%; padding: 0.7rem; margin-bottom: 1rem;
+      border: 1px solid #ccc; border-radius: 5px;
+    }
+    .popup button {
+      padding: 0.7rem 1.2rem; border: none; border-radius: 5px;
+      margin: 0.3rem; font-weight: bold;
+    }
+    .close-btn { background: #ef4444; color: white; }
+    .submit-btn { background: #059669; color: white; }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <header>
+    <div class="logo">BackedByUs</div>
+    <nav id="nav">
+      <a href="#campaigns">Campaigns</a>
+      <a href="#how">How It Works</a>
+      <a href="#stories">Stories</a>
+      <a href="#contact">Contact</a>
+    </nav>
+    <div class="hamburger" id="hamburger">
+      <span></span><span></span><span></span>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section class="hero">
+    <h1>Support Patients in Need</h1>
+    <p>Join thousands of donors helping families overcome medical challenges.</p>
+    <button class="btn-primary">Browse Campaigns</button>
+    <button class="btn-outline">Start Fundraising</button>
+  </section>
+
+  <!-- Campaigns -->
+  <section id="campaigns">
+    <h2>Featured Campaigns</h2>
+    <div class="campaigns">
+      <script>
+        const campaigns = [
+          {name:"Help Rahul Fight Cancer",desc:"Rahul, 12, needs urgent chemotherapy to beat leukemia.",img:""},
+          {name:"Surgery for Anita",desc:"Anita requires spinal surgery to walk again.",img:"https://via.placeholder.com/400x200?text=Spinal+Surgery"},
+          {name:"Support Baby Aarav",desc:"Newborn Aarav needs NICU support after premature birth.",img:"https://via.placeholder.com/400x200?text=NICU+Support"},
+          {name:"Aid for Meena’s Heart Surgery",desc:"Help Meena undergo a life-saving heart operation.",img:"https://via.placeholder.com/400x200?text=Heart+Surgery"},
+          {name:"Ramesh Kidney Transplant",desc:"Ramesh urgently needs funds for a kidney transplant.",img:"https://via.placeholder.com/400x200?text=Kidney+Transplant"},
+          {name:"Help Asha Walk Again",desc:"Asha requires therapy and surgery after an accident.",img:"https://via.placeholder.com/400x200?text=Rehabilitation"},
+          {name:"Emergency Care for Vikram",desc:"Vikram met with an accident and needs ICU support.",img:"https://via.placeholder.com/400x200?text=ICU+Care"},
+          {name:"Cancer Treatment for Neha",desc:"Neha, a young mother, is fighting breast cancer.",img:"https://via.placeholder.com/400x200?text=Breast+Cancer"},
+          {name:"ICU Support for Arjun",desc:"Arjun is battling severe pneumonia in the ICU.",img:"https://via.placeholder.com/400x200?text=Pneumonia+Care"},
+          {name:"Save Priya’s Vision",desc:"Priya needs eye surgery to prevent permanent blindness.",img:"https://via.placeholder.com/400x200?text=Eye+Surgery"},
+          {name:"Dialysis for Sunil",desc:"Sunil requires weekly dialysis for kidney failure.",img:"https://via.placeholder.com/400x200?text=Dialysis"},
+          {name:"Help Kavita Beat TB",desc:"Kavita is undergoing long-term treatment for TB.",img:"https://via.placeholder.com/400x200?text=TB+Treatment"},
+          {name:"Accident Recovery for Suresh",desc:"Suresh needs multiple surgeries after a road accident.",img:"https://via.placeholder.com/400x200?text=Accident+Care"},
+          {name:"Baby Isha Heart Surgery",desc:"Isha, 6 months old, requires a complex heart surgery.",img:"https://via.placeholder.com/400x200?text=Baby+Heart"},
+          {name:"Support Reena’s Therapy",desc:"Reena is recovering from paralysis and needs therapy.",img:"https://via.placeholder.com/400x200?text=Therapy"},
+          {name:"Liver Transplant for Manoj",desc:"Manoj’s family is raising funds for a liver transplant.",img:"https://via.placeholder.com/400x200?text=Liver+Transplant"},
+          {name:"Save Deepa’s Life",desc:"Deepa needs emergency surgery after internal bleeding.",img:"https://via.placeholder.com/400x200?text=Emergency+Surgery"},
+          {name:"Aid for Mohan’s Treatment",desc:"Mohan is battling a rare disease needing costly treatment.",img:"https://via.placeholder.com/400x200?text=Rare+Disease"},
+          {name:"Help Pooja Smile Again",desc:"Pooja needs facial reconstruction after burns.",img:"https://via.placeholder.com/400x200?text=Burn+Care"},
+          {name:"Support Gopal’s Recovery",desc:"Gopal is recovering from brain injury therapy.",img:"https://via.placeholder.com/400x200?text=Brain+Injury"}
+        ];
+        document.write(campaigns.map((c,i)=>`
+          <div class="card" style="animation-delay:${i*0.1}s">
+            <img src="${c.img}" alt="${c.name}">
+            <h3>${c.name}</h3>
+            <p class="desc">${c.desc}</p>
+            <p>₹${(i+1)*10000} raised of ₹${(i+1)*20000}</p>
+            <div class="progress"><div class="progress-bar" style="width:${Math.min(90,(i+1)*5)}%"></div></div>
+            <button class="donate-btn" onclick="openPopup('${c.name}')">Donate Now</button>
+          </div>
+        `).join(''));
+      </script>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer id="contact">
+    <p>&copy; 2025 BackedByUs. All Rights Reserved.</p>
+  </footer>
+
+  <!-- Donation Popup -->
+  <div class="popup-overlay" id="popupOverlay">
+    <div class="popup">
+      <h3 id="popupTitle">Donate</h3>
+      <input type="number" placeholder="Enter amount (₹)" id="donationAmount">
+      <div>
+        <button class="submit-btn" onclick="submitDonation()">Donate</button>
+        <button class="close-btn" onclick="closePopup()">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Mobile Nav Toggle
+    const hamburger = document.getElementById('hamburger');
+    const nav = document.getElementById('nav');
+    hamburger.addEventListener('click', () => {
+      nav.classList.toggle('active');
+      hamburger.classList.toggle('open');
+    });
+    document.querySelectorAll('#nav a').forEach(link => {
+      link.addEventListener('click', () => {
+        nav.classList.remove('active');
+        hamburger.classList.remove('open');
+      });
+    });
+
+    // Donation Popup
+    const popupOverlay = document.getElementById('popupOverlay');
+    const popupTitle = document.getElementById('popupTitle');
+    let currentCampaign = "";
+    function openPopup(name) {
+      currentCampaign = name;
+      popupTitle.innerText = "Donate to " + name;
+      popupOverlay.style.display = "flex";
+    }
+    function closePopup() {
+      popupOverlay.style.display = "none";
+      document.getElementById('donationAmount').value = "";
+    }
+    function submitDonation() {
+      const amount = document.getElementById('donationAmount').value;
+      if(amount && amount > 0){
+        alert("🎉 Thank you for donating ₹" + amount + " to " + currentCampaign + "!");
+        closePopup();
+      } else {
+        alert("Please enter a valid amount.");
+      }
+    }
+  </script>
+</body>
+</html>

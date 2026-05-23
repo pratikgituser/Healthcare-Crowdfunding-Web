@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Browse Campaigns - BackedByUs</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(135deg, #eff6ff 0%, #f0fdf4 100%);
+      margin: 0;
+      padding: 2rem;
+    }
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .header {
+      text-align: center;
+      margin-bottom: 3rem;
+    }
+    .logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+    .logo-icon {
+      width: 3rem;
+      height: 3rem;
+      background: linear-gradient(to right, #2563eb, #059669);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: bold;
+      font-size: 1.5rem;
+    }
+    h1 {
+      color: #1f2937;
+      margin-bottom: 1rem;
+    }
+    p {
+      color: #4b5563;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+    .campaign-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 2rem;
+    }
+    .campaign-card {
+      background: white;
+      border-radius: 0.75rem;
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+      overflow: hidden;
+      transition: box-shadow 0.3s;
+    }
+    .campaign-card:hover {
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+    }
+    .campaign-banner {
+      height: 12rem;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .campaign-iconimg {
+      display: flex;
+      justify-content: center;
+      width: auto;
+      height: 195px;
+    }
+    .campaign-badge {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: white;
+    }
+    .campaign-content {
+      padding: 1.5rem;
+    }
+    .campaign-content h4 {
+      font-size: 1.25rem;
+      font-weight: bold;
+      color: #1f2937;
+      margin-bottom: 0.5rem;
+    }
+    .campaign-content p {
+      color: #4b5563;
+      margin-bottom: 1rem;
+    }
+    .progress-text {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.875rem;
+      margin-bottom: 0.5rem;
+      color: #4b5563;
+    }
+    .progress-bar {
+      width: 100%;
+      background: #e5e7eb;
+      border-radius: 9999px;
+      height: 0.5rem;
+    }
+    .progress-fill {
+      height: 100%;
+      border-radius: 9999px;
+    }
+    .campaign-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .campaign-footer span {
+      font-size: 0.875rem;
+      color: #6b7280;
+    }
+    .campaign-footer button {
+      padding: 0.5rem 1.5rem;
+      border-radius: 0.5rem;
+      border: none;
+      color: white;
+    }
+    .back-link {
+      text-align: center;
+      margin-top: 3rem;
+    }
+    .back-link a {
+      color: #2563eb;
+      text-decoration: none;
+      font-weight: 500;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="logo">
+        <div class="logo-icon">B</div>
+        <h1>BackedByUs</h1>
+      </div>
+      <h1>All Campaigns</h1>
+      <p>Browse all urgent medical campaigns and make a difference today.</p>
+    </div>
+    <div class="campaign-grid">
+      <% campaigns.forEach(campaign => { %>
+        <% const percentage = Math.round((campaign.raised / campaign.goal) * 100); %>
+        <div class="campaign-card">
+          <div class="campaign-banner" style="background:linear-gradient(135deg,#fce7f3,#fbcfe8);">
+            <div class="campaign-iconimg"><img src="<%= campaign.image || './istockphoto-1332585814-612x612.jpg' %>"></div>
+            <div class="campaign-badge" style="background:#059669;"><%= percentage %>% Funded</div>
+          </div>
+          <div class="campaign-content">
+            <h4><%= campaign.title %></h4>
+            <p><%= campaign.description %></p>
+            <div>
+              <div class="progress-text"><span>₹<%= campaign.raised.toLocaleString() %> raised</span><span>₹<%= campaign.goal.toLocaleString() %> goal</span></div>
+              <div class="progress-bar"><div class="progress-fill" style="background:linear-gradient(to right,#3b82f6,#10b981);width:<%= percentage %>%;"></div></div>
+            </div>
+            <div class="campaign-footer">
+              <span><%= campaign.donors %> donors</span>
+              <a href="/donate?campaign=<%= campaign.id %>"><button style="background:linear-gradient(to right,#3b82f6,#10b981);">Donate Now</button></a>
+            </div>
+          </div>
+        </div>
+      <% }); %>
+    </div>
+    <div class="back-link">
+      <a href="/">Back to Home</a>
+    </div>
+  </div>
+</body>
+</html>
